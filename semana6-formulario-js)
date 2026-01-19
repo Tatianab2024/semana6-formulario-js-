@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario Validado</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="container">
+        <h2>Registro de Usuario</h2>
+
+        <form id="registroForm">
+
+            <!-- Nombre -->
+            <label>Nombre:</label>
+            <input type="text" id="nombre" placeholder="Escribe tu nombre">
+            <span class="error" id="errorNombre"></span>
+
+            <!-- Correo -->
+            <label>Correo electrónico:</label>
+            <input type="email" id="correo" placeholder="correo@ejemplo.com">
+            <span class="error" id="errorCorreo"></span>
+
+            <!-- Contraseña -->
+            <label>Contraseña:</label>
+            <input type="password" id="password">
+            <span class="error" id="errorPassword"></span>
+
+            <!-- Confirmación -->
+            <label>Confirmar contraseña:</label>
+            <input type="password" id="confirmPassword">
+            <span class="error" id="errorConfirm"></span>
+
+            <!-- Edad -->
+            <label>Edad:</label>
+            <input type="number" id="edad" min="0">
+            <span class="error" id="errorEdad"></span>
+
+            <button type="submit" id="btnEnviar" disabled>Enviar</button>
+            <button type="reset" id="btnReset">Reiniciar</button>
+        </form>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
+
+body {
+    background: #f2f2f2;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    width: 350px;
+    margin: 40px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0px 0px 10px #bbb;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    border-radius: 5px;
+    border: 2px solid #ccc;
+    outline: none;
+}
+
+input:valid {
+    border-color: green;
+}
+
+input:invalid {
+    border-color: red;
+}
+
+.error {
+    color: red;
+    font-size: 13px;
+    height: 16px;
+    display: block;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#btnEnviar:disabled {
+    background: gray;
+    color: white;
+}
+
+#btnEnviar:enabled {
+    background: green;
+    color: white;
+}
+
+#btnReset {
+    background: #d9534f;
+    color: white;
+}
+
+
+const nombre = document.getElementById("nombre");
+const correo = document.getElementById("correo");
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirmPassword");
+const edad = document.getElementById("edad");
+const btnEnviar = document.getElementById("btnEnviar");
+
+const errorNombre = document.getElementById("errorNombre");
+const errorCorreo = document.getElementById("errorCorreo");
+const errorPassword = document.getElementById("errorPassword");
+const errorConfirm = document.getElementById("errorConfirm");
+const errorEdad = document.getElementById("errorEdad");
+
+// Expresión regular para correo
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Expresión regular para contraseña
+const passRegex = /^(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/;
+
+// Función para validar todo el formulario
+function validarFormulario() {
+    const valido =
+        validarNombre() &&
+        validarCorreo() &&
+        validarPassword() &&
+        validarConfirmacion() &&
+        validarEdad();
+
+    btnEnviar.disabled = !valido;
+}
+
+// Validar nombre
+function validarNombre() {
+    if (nombre.value.trim().length < 3) {
+        errorNombre.textContent = "El nombre debe tener mínimo 3 caracteres.";
+        return false;
+    }
+    errorNombre.textContent = "";
+    return true;
+}
+
+// Validar correo
+function validarCorreo() {
+    if (!emailRegex.test(correo.value.trim())) {
+        errorCorreo.textContent = "Formato de correo inválido.";
+        return false;
+    }
+    errorCorreo.textContent = "";
+    return true;
+}
+
+// Validar contraseña
+function validarPassword() {
+    if (!passRegex.test(password.value)) {
+        errorPassword.textContent =
+            "Mínimo 8 caracteres, un número y un carácter especial.";
+        return false;
+    }
+    errorPassword.textContent = "";
+    return true;
+}
+
+// Validar confirmación
+function validarConfirmacion() {
+    if (password.value !== confirmPassword.value) {
+        errorConfirm.textContent = "Las contraseñas no coinciden.";
+        return false;
+    }
+    errorConfirm.textContent = "";
+    return true;
+}
+
+// Validar edad
+function validarEdad() {
+    if (parseInt(edad.value) < 18) {
+        errorEdad.textContent = "Debes tener mínimo 18 años.";
+        return false;
+    }
+    errorEdad.textContent = "";
+    return true;
+}
+
+// Eventos dinámicos
+nombre.addEventListener("input", validarFormulario);
+correo.addEventListener("input", validarFormulario);
+password.addEventListener("input", validarFormulario);
+confirmPassword.addEventListener("input", validarFormulario);
+edad.addEventListener("input", validarFormulario);
+
+// Envío exitoso
+document.getElementById("registroForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    alert("Formulario enviado con éxito.");
+});
+
+// Reset del formulario
+document.getElementById("btnReset").addEventListener("click", () => {
+    btnEnviar.disabled = true;
+});
